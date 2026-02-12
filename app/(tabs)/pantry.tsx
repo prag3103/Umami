@@ -24,6 +24,7 @@ import Reanimated, {
 
 import GateOverlay from "@/components/GateOverlay";
 import RecipeCard from "@/components/RecipeCard";
+import { Fonts } from "@/constants/fonts";
 import { fetchRecipesByPantry } from "../../services/recipeApi";
 
 const FlashList = BaseFlashList as any;
@@ -126,7 +127,7 @@ export default function PantryScreen() {
 
       <View style={styles.stickyHeader}>
         <View style={styles.headerArea}>
-          <Text style={[styles.title, { fontFamily: "Caveat-Bold" }]}>
+          <Text style={[styles.title, { fontFamily: Fonts.heading }]}>
             Pantry Magic
           </Text>
         </View>
@@ -134,7 +135,7 @@ export default function PantryScreen() {
         <View style={styles.inputSection}>
           <View style={styles.inputBarWrapper}>
             <TextInput
-              style={[styles.handwritingInput, { fontFamily: "Caveat" }]}
+              style={[styles.handwritingInput, { fontFamily: Fonts.regular }]}
               placeholder="Add Ingredients"
               placeholderTextColor="#888"
               value={ingredient}
@@ -172,7 +173,7 @@ export default function PantryScreen() {
               style={styles.clearTextButton}
               onPress={clearNotepad}
             >
-              <Text style={[styles.clearText, { fontFamily: "Caveat" }]}>
+              <Text style={[styles.clearText, { fontFamily: Fonts.regular }]}>
                 clear
               </Text>
             </TouchableOpacity>
@@ -198,7 +199,7 @@ export default function PantryScreen() {
                     {pantryList.map((item, index) => (
                       <Text
                         key={index}
-                        style={[styles.noteText, { fontFamily: "Caveat" }]}
+                        style={[styles.noteText, { fontFamily: Fonts.regular }]}
                       >
                         {index + 1}. {item}
                       </Text>
@@ -220,7 +221,7 @@ export default function PantryScreen() {
                   <Text
                     style={[
                       styles.magicButtonText,
-                      { fontFamily: "FigmaHand" },
+                      { fontFamily: Fonts.bold },
                     ]}
                   >
                     Find Recipes
@@ -273,7 +274,7 @@ const styles = StyleSheet.create({
     paddingTop: 45,
     paddingHorizontal: 40,
   },
-  noteText: { fontSize: 24, color: "black", marginBottom: 10 },
+  noteText: { fontSize: 22, color: "black", marginBottom: 10 },
   headerArea: { alignItems: "center", marginBottom: 20 },
   inputSection: { alignItems: "center", marginBottom: 10 },
   inputBarWrapper: {
@@ -293,7 +294,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
     marginBottom: 5,
   },
-  clearText: { fontSize: 18, color: "#5D6D7E" },
+  clearText: { fontSize: 16, color: "#5D6D7E" },
   listArea: { width: "100%" },
   buttonArea: { alignItems: "center", marginBottom: 25 },
   magicButton: {
@@ -302,6 +303,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 45,
     borderRadius: 8,
   },
-  magicButtonText: { color: "white", fontSize: 22 },
-  handwritingInput: { flex: 1, fontSize: 22, color: "#2C3E50", height: 45 },
+  magicButtonText: { color: "white", fontSize: 20 },
+  handwritingInput: { flex: 1, fontSize: 20, color: "#2C3E50", height: 45 },
 });

@@ -3,12 +3,12 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import {
-    Animated,
-    Dimensions,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  Animated,
+  Dimensions,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 
 const { width } = Dimensions.get("window");
@@ -35,7 +35,7 @@ export default function CrocodileMenu() {
 
   return (
     <>
-      {/*  Trigger Button */}
+      {/* Trigger Button */}
       <TouchableOpacity style={styles.trigger} onPress={toggleMenu}>
         <Ionicons name="menu-outline" size={32} color={Colors.light.text} />
       </TouchableOpacity>
@@ -58,6 +58,10 @@ export default function CrocodileMenu() {
           <MenuLink
             label="Pantry Magic"
             onPress={() => navigateTo("/(tabs)/pantry")}
+          />
+          <MenuLink
+            label="Fridge Scan"
+            onPress={() => navigateTo("/(tabs)/fridge")}
           />
           <MenuLink
             label="Recipe Library"
@@ -89,21 +93,19 @@ const styles = StyleSheet.create({
     right: 20,
     zIndex: 10,
   },
-
   menuContainer: {
     position: "absolute",
     top: 0,
     right: 0,
     bottom: 0,
     width: width * 0.7,
-    backgroundColor: "#FFFFFF", //clean white overlay
+    backgroundColor: "#FFFFFF",
     padding: 20,
     paddingTop: 50,
     zIndex: 20,
     borderLeftWidth: 1,
-    borderLeftColor: Colors.light.tint, //sage green border
+    borderLeftColor: Colors.light.tint,
   },
-
   menuHeader: {
     alignItems: "flex-end",
     marginBottom: 30,
@@ -111,16 +113,14 @@ const styles = StyleSheet.create({
   links: {
     gap: 20,
   },
-
   linkItem: {
     paddingVertical: 10,
     borderBottomWidth: 1,
     borderBottomColor: "#F0F0F0",
   },
-
   linkText: {
     fontSize: 18,
-    color: Colors.light.text, //Dark blue text
+    color: Colors.light.text,
     fontWeight: "500",
   },
 });

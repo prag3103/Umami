@@ -13,11 +13,16 @@ import {
   Text,
   TouchableOpacity,
   View,
+  useColorScheme, // This is now safely imported
 } from "react-native";
 import { Colors } from "../../constants/Colors";
 
 export default function RecipeDetails() {
   const { id } = useLocalSearchParams();
+  const colorScheme = useColorScheme();
+  // Fallback to light theme if scheme is null/undefined
+  const theme = Colors[colorScheme ?? "light"];
+
   const [details, setDetails] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
@@ -25,7 +30,7 @@ export default function RecipeDetails() {
     const getDetails = async () => {
       try {
         const res = await axios.get(
-          `https://api.spoonacular.com/recipes/${id}/information?apiKey=48d104c7c2994ddab5723c0c6f93520e`,
+          `https://api.spoonacular.com/recipes/${id}/information?apiKey=48d104c7c2994ddab5723c0c6f93520e`
         );
         setDetails(res.data);
       } catch (error) {
@@ -37,23 +42,21 @@ export default function RecipeDetails() {
     getDetails();
   }, [id]);
 
-  //savetoLibarary function
   const saveToLibrary = async () => {
     try {
+      // Standardized to lowercase 'umami_library' for consistency
       const existingData = await AsyncStorage.getItem("umami_library");
       let library = existingData ? JSON.parse(existingData) : [];
 
-      //check if it is already saved
       const isAlreadySaved = library.some(
-        (item: any) => item.id === details.id,
+        (item: any) => item.id === details.id
       );
 
       if (isAlreadySaved) {
-        Alert.alert("Already been saved ");
+        Alert.alert("Already Saved", "This recipe is already in your library.");
         return;
       }
 
-      //save essentiel info for the library
       const recipeToSave = {
         id: details.id,
         title: details.title,
@@ -62,8 +65,8 @@ export default function RecipeDetails() {
       };
 
       library.push(recipeToSave);
-      await AsyncStorage.setItem("Umami_library", JSON.stringify(library));
-      Alert.alert("successfully saved! Recipe has been added to your library");
+      await AsyncStorage.setItem("umami_library", JSON.stringify(library));
+      Alert.alert("Success", "Recipe has been added to your library!");
     } catch (e) {
       Alert.alert("Error", "Failed to save your recipe");
     }
@@ -73,14 +76,20 @@ export default function RecipeDetails() {
     return (
       <View style={[styles.container, { justifyContent: "center" }]}>
         <ActivityIndicator size="large" color="#E67E22" />
-        <Text style={styles.loadingText}>Fetching Umami's goodness...</Text>
+        <Text style={[styles.loadingText, { color: theme.text }]}>
+          Fetching Umami's goodness...
+        </Text>
       </View>
     );
   }
 
-  if (!details) return <Text>Recipe not found.</Text>;
+  if (!details)
+    return (
+      <View style={styles.container}>
+        <Text>Recipe not found.</Text>
+      </View>
+    );
 
-  // Clean HTML tags and split instructions into steps
   const cleanInstructions = details.instructions
     ? details.instructions
         .replace(/<[^>]*>?/gm, "")
@@ -89,22 +98,19 @@ export default function RecipeDetails() {
     : [];
 
   return (
-    <ScrollView style={styles.container}>
-      {/* Custom Header Title */}
+    <ScrollView
+      style={[styles.container, { backgroundColor: theme.background }]}
+    >
       <Stack.Screen
         options={{
           title: "Recipe Details",
-          headerTintColor: Colors.light.text,
+          headerTintColor: theme.text,
           headerRight: () => (
             <TouchableOpacity
               onPress={saveToLibrary}
               style={{ marginRight: 15 }}
             >
-              <Ionicons
-                name="heart-outline"
-                size={26}
-                color={Colors.light.text}
-              />
+              <Ionicons name="heart-outline" size={26} color={theme.text} />
             </TouchableOpacity>
           ),
         }}
@@ -113,16 +119,18 @@ export default function RecipeDetails() {
       <Image source={{ uri: details.image }} style={styles.image} />
 
       <View style={styles.content}>
-        <Text style={styles.title}>{details.title}</Text>
+        <Text style={[styles.title, { color: theme.text }]}>
+          {details.title}
+        </Text>
 
-        {/* Adding a Video Link button */}
-
-        <TouchableOpacity style={styles.saveButton} onPress={saveToLibrary}>
+        <TouchableOpacity
+          style={[styles.saveButton, { backgroundColor: theme.tint }]}
+          onPress={saveToLibrary}
+        >
           <Ionicons name="bookmark-outline" size={20} color="white" />
           <Text style={styles.saveButtonText}>Save to Recipe Library</Text>
         </TouchableOpacity>
 
-        {/* Video / Source Link BUTTON */}
         {details.sourceUrl && (
           <TouchableOpacity
             style={styles.videoButton}
@@ -134,16 +142,24 @@ export default function RecipeDetails() {
 
         <View style={styles.divider} />
 
-        <Text style={styles.sectionHeader}>Instructions</Text>
+        <Text style={[styles.sectionHeader, { color: theme.text }]}>
+          Instructions
+        </Text>
         {cleanInstructions.length > 0 ? (
           cleanInstructions.map((step: string, index: number) => (
             <View key={index} style={styles.stepContainer}>
-              <Text style={styles.stepNumber}>{index + 1}</Text>
-              <Text style={styles.stepText}>{step.trim()}.</Text>
+              <Text
+                style={[styles.stepNumber, { backgroundColor: theme.tint }]}
+              >
+                {index + 1}
+              </Text>
+              <Text style={[styles.stepText, { color: theme.text }]}>
+                {step.trim()}.
+              </Text>
             </View>
           ))
         ) : (
-          <Text style={styles.stepText}>
+          <Text style={[styles.stepText, { color: theme.text }]}>
             No instructions provided for this recipe.
           </Text>
         )}
@@ -155,7 +171,6 @@ export default function RecipeDetails() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FFFDE1", // Your Pale Yellow
   },
   image: {
     width: "100%",
@@ -169,18 +184,13 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 26,
     fontWeight: "bold",
-    color: Colors.light.text, // Dark Blue
     marginBottom: 15,
   },
   videoButton: {
-    backgroundColor: "#E67E22", // Umami Orange
+    backgroundColor: "#E67E22",
     padding: 16,
     borderRadius: 12,
     marginTop: 5,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
     elevation: 3,
   },
   videoButtonText: {
@@ -197,13 +207,11 @@ const styles = StyleSheet.create({
   sectionHeader: {
     fontSize: 20,
     fontWeight: "700",
-    color: Colors.light.text,
     marginBottom: 15,
   },
   loadingText: {
     textAlign: "center",
     marginTop: 10,
-    color: Colors.light.text,
     fontSize: 16,
   },
   stepContainer: {
@@ -212,7 +220,6 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
   },
   stepNumber: {
-    backgroundColor: Colors.light.tint, // Sage Green
     color: "white",
     width: 24,
     height: 24,
@@ -228,11 +235,9 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 16,
     lineHeight: 24,
-    color: Colors.light.text,
   },
   saveButton: {
     flexDirection: "row",
-    backgroundColor: Colors.light.tint,
     padding: 16,
     borderRadius: 12,
     alignItems: "center",

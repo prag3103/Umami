@@ -13,9 +13,10 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import CrocodileMenu from "../../components/CrocodileMenu";
-import GateOverlay from "../../components/GateOverlay";
-import { Colors } from "../../constants/Colors";
+import CrocodileMenu from "../../components/CrocodileMenu.tsx";
+import GateOverlay from "../../components/GateOverlay.tsx";
+import { Colors } from "../../constants/Colors.ts";
+import { Fonts } from "../../constants/fonts.ts";
 import { parseUserRequestToMealPlan } from "../../services/recipeApi";
 
 interface ChatMessage {
@@ -52,7 +53,7 @@ export default function HomeScreen() {
     },
   ]);
   const [generatedMealPlan, setGeneratedMealPlan] = useState<MealPlan | null>(
-    null,
+    null
   );
 
   useEffect(() => {
@@ -94,11 +95,14 @@ export default function HomeScreen() {
         const numberOfDays = Object.keys(mealPlan.week).length;
         const totalMeals = Object.values(mealPlan.week).reduce(
           (acc: number, day: any) => acc + (day.meals?.length || 0),
-          0,
+          0
         );
 
         const dietInfo = mealPlan.params.diet
-          ? `\n🥗 ${mealPlan.params.diet.charAt(0).toUpperCase() + mealPlan.params.diet.slice(1)} diet`
+          ? `\n🥗 ${
+              mealPlan.params.diet.charAt(0).toUpperCase() +
+              mealPlan.params.diet.slice(1)
+            } diet`
           : "";
         const excludeInfo = mealPlan.params.exclude
           ? `\n🚫 Excludes: ${mealPlan.params.exclude}`
@@ -109,7 +113,9 @@ export default function HomeScreen() {
 
         const introText = `Perfect! I've created your ${
           mealPlan.params.timeFrame === "week" ? "weekly" : "daily"
-        } meal plan! 🎉\n\n📅 ${numberOfDays} ${numberOfDays > 1 ? "days" : "day"}\n🍽️ ${totalMeals} delicious recipes${dietInfo}${excludeInfo}${calorieInfo}\n\nAll recipes match your requirements. Here's your complete meal plan:`;
+        } meal plan! 🎉\n\n📅 ${numberOfDays} ${
+          numberOfDays > 1 ? "days" : "day"
+        }\n🍽️ ${totalMeals} delicious recipes${dietInfo}${excludeInfo}${calorieInfo}\n\nAll recipes match your requirements. Here's your complete meal plan:`;
 
         setChatMessages((prev) => [
           ...prev,
@@ -153,7 +159,9 @@ export default function HomeScreen() {
     const numberOfDays = Object.keys(mealPlan.week).length;
 
     if (diet) {
-      return `${diet.charAt(0).toUpperCase() + diet.slice(1)} ${timeFrame === "week" ? "Week" : "Day"} Plan`;
+      return `${diet.charAt(0).toUpperCase() + diet.slice(1)} ${
+        timeFrame === "week" ? "Week" : "Day"
+      } Plan`;
     }
 
     // Extract keywords from user request
@@ -181,7 +189,7 @@ export default function HomeScreen() {
       const updatedPlans = [generatedMealPlan, ...existingPlans];
       await AsyncStorage.setItem(
         MEAL_PLANS_STORAGE_KEY,
-        JSON.stringify(updatedPlans),
+        JSON.stringify(updatedPlans)
       );
 
       // Add confirmation message
@@ -199,7 +207,7 @@ export default function HomeScreen() {
       Alert.alert(
         "Saved!",
         "Your meal plan is now in the Library tab. Go check it out!",
-        [{ text: "OK" }],
+        [{ text: "OK" }]
       );
     } catch (error) {
       console.error("Error saving meal plan:", error);
@@ -225,7 +233,9 @@ export default function HomeScreen() {
       <View style={styles.mealPlanBubble}>
         {days.map(([dayName, dayData]: [string, any], dayIndex) => (
           <View key={dayIndex} style={styles.daySection}>
-            <Text style={[styles.dayHeader, { fontFamily: "Caveat-Bold" }]}>
+            <Text
+              style={[styles.dayHeader, { fontFamily: Fonts.headingSemiBold }]}
+            >
               {dayName.charAt(0).toUpperCase() + dayName.slice(1)}
             </Text>
 
@@ -237,18 +247,20 @@ export default function HomeScreen() {
                       {meal.mealType === "breakfast"
                         ? "🍳"
                         : meal.mealType === "lunch"
-                          ? "🥗"
-                          : "🍽️"}
+                        ? "🥗"
+                        : "🍽️"}
                     </Text>
                   </View>
                   <View style={styles.mealDetails}>
                     <Text
-                      style={[styles.mealTitle, { fontFamily: "Caveat-Bold" }]}
+                      style={[styles.mealTitle, { fontFamily: Fonts.bold }]}
                       numberOfLines={2}
                     >
                       {meal.title}
                     </Text>
-                    <Text style={[styles.mealMeta, { fontFamily: "Caveat" }]}>
+                    <Text
+                      style={[styles.mealMeta, { fontFamily: Fonts.regular }]}
+                    >
                       {meal.readyInMinutes
                         ? `⏱️ ${meal.readyInMinutes} min`
                         : ""}
@@ -258,7 +270,7 @@ export default function HomeScreen() {
                 </View>
               ))
             ) : (
-              <Text style={[styles.noMeals, { fontFamily: "Caveat" }]}>
+              <Text style={[styles.noMeals, { fontFamily: Fonts.italic }]}>
                 No meals for this day
               </Text>
             )}
@@ -289,7 +301,7 @@ export default function HomeScreen() {
           {/* Header with Logo */}
           <View style={styles.headerContainer}>
             <View style={styles.logoContainer}>
-              <Text style={[styles.logoText, { fontFamily: "Caveat-Bold" }]}>
+              <Text style={[styles.logoText, { fontFamily: Fonts.heading }]}>
                 🍜 umami
               </Text>
             </View>
@@ -297,9 +309,7 @@ export default function HomeScreen() {
 
           {/* AI Chatbot Section */}
           <View style={styles.chatbotContainer}>
-            <Text
-              style={[styles.chatbotTitle, { fontFamily: "BungeeOutline" }]}
-            >
+            <Text style={[styles.chatbotTitle, { fontFamily: Fonts.heading }]}>
               YOUR AI MEAL PLANNER
             </Text>
 
@@ -325,12 +335,16 @@ export default function HomeScreen() {
                     ]}
                   >
                     {message.type === "ai" && (
-                      <Text style={styles.aiLabel}>🤖 AI Assistant</Text>
+                      <Text
+                        style={[styles.aiLabel, { fontFamily: Fonts.bold }]}
+                      >
+                        🤖 AI Assistant
+                      </Text>
                     )}
                     <Text
                       style={[
                         styles.messageText,
-                        { fontFamily: "Caveat" },
+                        { fontFamily: Fonts.regular },
                         message.type === "user" && styles.userMessageText,
                       ]}
                     >
@@ -342,11 +356,16 @@ export default function HomeScreen() {
 
               {isGenerating && (
                 <View style={styles.aiBubble}>
-                  <Text style={styles.aiLabel}>🤖 AI Assistant</Text>
+                  <Text style={[styles.aiLabel, { fontFamily: Fonts.bold }]}>
+                    🤖 AI Assistant
+                  </Text>
                   <View style={styles.loadingContainer}>
                     <ActivityIndicator size="small" color="#E67E22" />
                     <Text
-                      style={[styles.loadingText, { fontFamily: "Caveat" }]}
+                      style={[
+                        styles.loadingText,
+                        { fontFamily: Fonts.regular },
+                      ]}
                     >
                       Carefully selecting the perfect recipes for you...
                     </Text>
@@ -369,7 +388,7 @@ export default function HomeScreen() {
                     <Text
                       style={[
                         styles.saveButtonText,
-                        { fontFamily: "Caveat-Bold" },
+                        { fontFamily: Fonts.bold },
                       ]}
                     >
                       Save to Library
@@ -384,7 +403,7 @@ export default function HomeScreen() {
                     <Text
                       style={[
                         styles.discardButtonText,
-                        { fontFamily: "Caveat-Bold" },
+                        { fontFamily: Fonts.bold },
                       ]}
                     >
                       Create New
@@ -397,7 +416,10 @@ export default function HomeScreen() {
             {/* Quick Prompts */}
             <View style={styles.quickPromptsContainer}>
               <Text
-                style={[styles.quickPromptsLabel, { fontFamily: "Caveat" }]}
+                style={[
+                  styles.quickPromptsLabel,
+                  { fontFamily: Fonts.regular },
+                ]}
               >
                 💡 Try these:
               </Text>
@@ -406,12 +428,15 @@ export default function HomeScreen() {
                   style={styles.quickPromptChip}
                   onPress={() =>
                     handleQuickPrompt(
-                      "Healthy vegetarian dinners for this week",
+                      "Healthy vegetarian dinners for this week"
                     )
                   }
                 >
                   <Text
-                    style={[styles.quickPromptText, { fontFamily: "Caveat" }]}
+                    style={[
+                      styles.quickPromptText,
+                      { fontFamily: Fonts.regular },
+                    ]}
                   >
                     🥗 Healthy Week
                   </Text>
@@ -424,7 +449,10 @@ export default function HomeScreen() {
                   }
                 >
                   <Text
-                    style={[styles.quickPromptText, { fontFamily: "Caveat" }]}
+                    style={[
+                      styles.quickPromptText,
+                      { fontFamily: Fonts.regular },
+                    ]}
                   >
                     💰 Budget Meals
                   </Text>
@@ -439,7 +467,10 @@ export default function HomeScreen() {
                   }
                 >
                   <Text
-                    style={[styles.quickPromptText, { fontFamily: "Caveat" }]}
+                    style={[
+                      styles.quickPromptText,
+                      { fontFamily: Fonts.regular },
+                    ]}
                   >
                     ⚡ Quick Keto
                   </Text>
@@ -452,7 +483,10 @@ export default function HomeScreen() {
                   }
                 >
                   <Text
-                    style={[styles.quickPromptText, { fontFamily: "Caveat" }]}
+                    style={[
+                      styles.quickPromptText,
+                      { fontFamily: Fonts.regular },
+                    ]}
                   >
                     💪 High Protein
                   </Text>
@@ -463,7 +497,7 @@ export default function HomeScreen() {
             {/* Input Area */}
             <View style={styles.inputContainer}>
               <TextInput
-                style={[styles.input, { fontFamily: "Caveat" }]}
+                style={[styles.input, { fontFamily: Fonts.regular }]}
                 placeholder="E.g. 'Vegan meals with no nuts for 5 days'"
                 placeholderTextColor="#999"
                 value={userInput}
@@ -491,7 +525,7 @@ export default function HomeScreen() {
           {/* Info Box */}
           <View style={styles.infoBox}>
             <Ionicons name="information-circle" size={20} color="#E67E22" />
-            <Text style={[styles.infoText, { fontFamily: "Caveat" }]}>
+            <Text style={[styles.infoText, { fontFamily: Fonts.regular }]}>
               All saved meal plans can be found in the Library tab under "Meal
               Plans" 📚
             </Text>
@@ -523,7 +557,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   logoText: {
-    fontSize: 32,
+    fontSize: 36,
     color: "#E67E22",
     letterSpacing: 1,
   },
@@ -539,7 +573,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
   },
   chatbotTitle: {
-    fontSize: 18,
+    fontSize: 20,
     color: "#555",
     textAlign: "center",
     marginBottom: 20,
@@ -569,10 +603,9 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: "#888",
     marginBottom: 5,
-    fontWeight: "600",
   },
   messageText: {
-    fontSize: 18,
+    fontSize: 16,
     color: "#2C3E50",
     lineHeight: 24,
   },
@@ -585,7 +618,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   loadingText: {
-    fontSize: 18,
+    fontSize: 16,
     color: "#888",
     flex: 1,
   },
@@ -601,7 +634,7 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   dayHeader: {
-    fontSize: 22,
+    fontSize: 20,
     color: "#E67E22",
     marginBottom: 10,
   },
@@ -629,7 +662,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   mealTitle: {
-    fontSize: 18,
+    fontSize: 16,
     color: "#2C3E50",
     marginBottom: 2,
   },
@@ -638,9 +671,8 @@ const styles = StyleSheet.create({
     color: "#7F8C8D",
   },
   noMeals: {
-    fontSize: 16,
+    fontSize: 15,
     color: "#999",
-    fontStyle: "italic",
   },
   daySeparator: {
     height: 1,
@@ -668,7 +700,7 @@ const styles = StyleSheet.create({
     shadowRadius: 3,
   },
   saveButtonText: {
-    fontSize: 18,
+    fontSize: 16,
     color: "#FFFFFF",
   },
   discardButton: {
@@ -685,14 +717,14 @@ const styles = StyleSheet.create({
     borderColor: "#E67E22",
   },
   discardButtonText: {
-    fontSize: 18,
+    fontSize: 16,
     color: "#E67E22",
   },
   quickPromptsContainer: {
     marginBottom: 20,
   },
   quickPromptsLabel: {
-    fontSize: 16,
+    fontSize: 15,
     color: "#666",
     marginBottom: 10,
   },
@@ -712,7 +744,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   quickPromptText: {
-    fontSize: 16,
+    fontSize: 14,
     color: "#E67E22",
   },
   inputContainer: {
@@ -726,7 +758,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     paddingHorizontal: 15,
     paddingVertical: 12,
-    fontSize: 18,
+    fontSize: 16,
     color: "#2C3E50",
     maxHeight: 100,
     borderWidth: 1,
@@ -760,7 +792,7 @@ const styles = StyleSheet.create({
   },
   infoText: {
     flex: 1,
-    fontSize: 16,
+    fontSize: 15,
     color: "#666",
   },
 });
